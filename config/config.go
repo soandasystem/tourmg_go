@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/antoniomarfa/hexatools/api/utils"
 )
@@ -55,7 +56,8 @@ type config struct {
 	ResendFrom   string
 
 	//gds apikey
-	ApikeyDuffel string
+	ApikeyDuffel       string
+	CORSAllowedOrigins []string
 }
 
 // ReadConfig from the project´s JSON config files.
@@ -150,5 +152,32 @@ func ReadConfig(version, env string, port int, database, dsn string) (Config, er
 
 	c.config.ApikeyDuffel = os.Getenv("API_KEY_DUFFEL")
 	//	c.config.B2UploadsPath = os.Getenv("B2_UPLOADS_PATH")
+	c.config.CORSAllowedOrigins = parseCORSAllowedOrigins(os.Getenv("CORS_ALLOWED_ORIGINS"))
+	if len(c.config.CORSAllowedOrigins) == 0 {
+		// Fallback seguro para producción si CORS_ALLOWED_ORIGINS no está definida en el entorno.
+		c.config.CORSAllowedOrigins = []string{
+			"https://*.tourmanager.cl",
+			"https://tourmanager.cl",
+		}
+	}
 	return c, nil
+}
+
+func parseCORSAllowedOrigins(raw string) []string {
+	cleanedRaw := strings.TrimSpace(raw)
+	cleanedRaw = strings.Trim(cleanedRaw, `"'`)
+	if cleanedRaw == "" {
+		return nil
+	}
+
+	parts := strings.Split(cleanedRaw, ",")
+	origins := make([]string, 0, len(parts))
+	for _, part := range parts {
+		origin := strings.TrimSpace(part)
+		origin = strings.Trim(origin, `"'`)
+		if origin != "" {
+			origins = append(origins, origin)
+		}
+	}
+	return origins
 }
