@@ -9,6 +9,45 @@ definitions:
     - code
     - email
     type: object
+  models.ActivitiesResp:
+    properties:
+      active:
+        type: boolean
+      activity_date:
+        type: string
+      activity_order:
+        type: integer
+      created_date:
+        type: string
+      day_number:
+        type: integer
+      description:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: integer
+      latitude:
+        type: number
+      location:
+        type: string
+      longitude:
+        type: number
+      mandatory:
+        type: boolean
+      name:
+        type: string
+      program_id:
+        type: integer
+      programs:
+        $ref: '#/definitions/models.ProgramsReport'
+      start_time:
+        type: string
+      type:
+        type: string
+      updated_date:
+        type: string
+    type: object
   models.AirportsResp:
     properties:
       _id:
@@ -244,6 +283,43 @@ definitions:
       country:
         type: string
       countrycode:
+        type: string
+    type: object
+  models.CreateActivitiesReq:
+    properties:
+      active:
+        type: boolean
+      activity_date:
+        type: string
+      activity_order:
+        type: integer
+      created_date:
+        type: string
+      day_number:
+        type: integer
+      description:
+        type: string
+      end_time:
+        type: string
+      id:
+        type: integer
+      latitude:
+        type: number
+      location:
+        type: string
+      longitude:
+        type: number
+      mandatory:
+        type: boolean
+      name:
+        type: string
+      program_id:
+        type: integer
+      start_time:
+        type: string
+      type:
+        type: string
+      updated_date:
         type: string
     type: object
   models.CreateAirportsReq:
@@ -1699,6 +1775,31 @@ definitions:
       reserva:
         type: number
     type: object
+  models.ProgramsReport:
+    properties:
+      active:
+        type: integer
+      code:
+        type: string
+      company_id:
+        type: integer
+      destination:
+        type: string
+      destination_code:
+        type: string
+      id:
+        type: integer
+      matrix:
+        type: object
+      name:
+        type: string
+      origin:
+        type: string
+      origin_code:
+        type: string
+      reserva:
+        type: integer
+    type: object
   models.ProgramsResp:
     properties:
       active:
@@ -1942,6 +2043,41 @@ definitions:
       token:
         type: string
       updatedAt:
+        type: string
+    type: object
+  models.UpdateActivitiesReq:
+    properties:
+      active:
+        type: boolean
+      activity_date:
+        type: string
+      activity_order:
+        type: integer
+      created_date:
+        type: string
+      day_number:
+        type: integer
+      description:
+        type: string
+      end_time:
+        type: string
+      latitude:
+        type: number
+      location:
+        type: string
+      longitude:
+        type: number
+      mandatory:
+        type: boolean
+      name:
+        type: string
+      program_id:
+        type: integer
+      start_time:
+        type: string
+      type:
+        type: string
+      updated_date:
         type: string
     type: object
   models.UpdateAirportsReq:
@@ -2763,6 +2899,154 @@ info:
   description: Powered by scv-go-tools - https://github.com/sergicanet9/scv-go-tools
   title: Go Hexagonal API
 paths:
+  /api/v1/getFlightgds/:
+    get:
+      description: obtener las ordenes de defontana
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      summary: getFlightgds
+      tags:
+      - Flightgds
+  /api/v3.5/Activity:
+    get:
+      description: Gets all the Activities
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.ActivitiesResp'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            type: object
+        "408":
+          description: Request Timeout
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - Bearer: []
+      summary: Get all Activities
+      tags:
+      - Activities
+    post:
+      description: Creates a new Activities
+      parameters:
+      - description: New Activities to be created
+        in: body
+        name: activities
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateActivitiesReq'
+      responses:
+        "201":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ActivitiesResp'
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "408":
+          description: Request Timeout
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - Bearer: []
+      summary: Create Activities
+      tags:
+      - Activities
+  /api/v3.5/Activity/{id}:
+    delete:
+      description: Delete a Activities
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            type: object
+        "408":
+          description: Request Timeout
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - Bearer: []
+      summary: Delete Activities
+      tags:
+      - Activities
+    get:
+      description: Gets a Activities by ID
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.ActivitiesResp'
+        "400":
+          description: Bad Request
+          schema:
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            type: object
+        "408":
+          description: Request Timeout
+          schema:
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            type: object
+      security:
+      - Bearer: []
+      summary: Get Activities by ID
+      tags:
+      - Activities
   /api/v3.5/Airports:
     get:
       description: Gets all the Airports

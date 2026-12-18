@@ -60,6 +60,7 @@ type svs struct {
 	schemaRegistry      ports.SchemaRegistryService
 	mpago               ports.MPagoService
 	flightgds           ports.FlightgdsService
+	activities          ports.ActivitiesService
 }
 
 // New creates a new API
@@ -91,6 +92,7 @@ func New(ctx context.Context, cfg config.Config) (a api) {
 	var paymentsRepo ports.PaymentRepository
 	var paymentInstallmentsRepo ports.PaymentInstallmentRepository
 	var schemaRegistryRepo ports.SchemaRegistryRepository
+	var activitiesRepo ports.ActivitiesRepository
 
 	//abre la base de datos
 	db, err := infrastructure.ConnectPostgresOrm(ctx, a.config.DSN)
@@ -124,6 +126,7 @@ func New(ctx context.Context, cfg config.Config) (a api) {
 	paymentInstallmentsRepo = postgres.NewPaymentInstallmentsRepository(ctx, db)
 	schemaRegistryRepo = postgres.NewSchemaRegistryRepository(ctx, db)
 	flightgdsClient := postgres.NewFlightgdsClient()
+	activitiesRepo = postgres.NewActivitiesRepository(ctx, db)
 
 	a.services.company = services.NewCompanyService(a.config, companyRepo)
 	a.services.colegios = services.NewColegiosService(a.config, colegiosRepo)
@@ -153,6 +156,7 @@ func New(ctx context.Context, cfg config.Config) (a api) {
 	a.services.schemaRegistry = services.NewSchemaRegistryService(a.config, schemaRegistryRepo)
 	a.services.mpago = services.NewMPagoService(a.config, gatewaysRepo, gatewayscRepo, saleRepo, cursoRepo, paymentsRepo, installmentsRepo, paymentInstallmentsRepo, schemaRegistryRepo, companyRepo)
 	a.services.flightgds = services.NewFlightgdsService(a.config, flightgdsClient)
+	a.services.activities = services.NewActivitiesService(a.config, activitiesRepo)
 
 	// Inicializar B2 Storage y Upload Service
 	var b2Storage ports.UploadStorage
@@ -255,6 +259,7 @@ func (a *api) Run(ctx context.Context, cancel context.CancelFunc) func() error {
 		handlers.SetSchemaRegistryRoutes(ctx, a.config, router, a.services.schemaRegistry)
 		handlers.SetMpagoRoutes(ctx, a.config, router, a.services.mpago)
 		handlers.SetFlightGDSRoutes(ctx, a.config, router, a.services.flightgds)
+		handlers.SetActivitiesRoutes(ctx, a.config, router, a.services.activities)
 
 		if a.services.upload != nil {
 			handlers.SetUploadRoutes(ctx, a.config, router, a.services.upload)

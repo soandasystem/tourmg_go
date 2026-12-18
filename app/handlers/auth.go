@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 	"tourmanager/config"
 	"tourmanager/core/models"
 	"tourmanager/core/ports"
@@ -54,6 +55,10 @@ func loginHandler(userSvc ports.UsersService, cursoSvc ports.CursoService, saleS
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Servicio de usuarios no configurado"})
 				return
 			}
+			if strings.TrimSpace(req.Username) == "" || req.Password == "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Debe ingresar usuario y contraseña"})
+				return
+			}
 			// Buscar en la BD mediante el servicio
 			filter := map[string]interface{}{
 				"username": req.Username,
@@ -76,6 +81,10 @@ func loginHandler(userSvc ports.UsersService, cursoSvc ports.CursoService, saleS
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Servicio de cursos no configurado"})
 				return
 			}
+			if strings.TrimSpace(req.Rutapod) == "" || req.Password == "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Debe ingresar rutapod y contraseña"})
+				return
+			}
 			// Buscar en la BD
 			filter := map[string]interface{}{
 				"rutapod":  req.Rutapod,
@@ -93,6 +102,10 @@ func loginHandler(userSvc ports.UsersService, cursoSvc ports.CursoService, saleS
 		case util.AuthTypeAccess:
 			if saleSvc == nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Servicio de ventas (sales) no configurado"})
+				return
+			}
+			if strings.TrimSpace(req.AccessCode) == "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Debe ingresar el código de acceso"})
 				return
 			}
 			// Buscar la venta por accesscode
@@ -161,6 +174,10 @@ func restoreHandler(userSvc ports.UsersService, cursoSvc ports.CursoService) gin
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Servicio de usuarios no configurado"})
 				return
 			}
+			if strings.TrimSpace(req.Username) == "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Debe ingresar el usuario"})
+				return
+			}
 			// Buscar en la BD mediante el servicio
 			filter := map[string]interface{}{
 				"username": req.Username,
@@ -181,6 +198,10 @@ func restoreHandler(userSvc ports.UsersService, cursoSvc ports.CursoService) gin
 		case util.AuthTypeCourse:
 			if cursoSvc == nil {
 				c.JSON(http.StatusInternalServerError, gin.H{"error": "Servicio de cursos no configurado"})
+				return
+			}
+			if strings.TrimSpace(req.Rutapod) == "" {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Debe ingresar el rutapod"})
 				return
 			}
 			// Buscar en la BD

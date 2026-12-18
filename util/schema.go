@@ -5,12 +5,20 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
+
+var validSchemaNameRegex = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]{0,62}$`)
+
+// IsValidSchemaName valida que el nombre de esquema sea un identificador SQL seguro para PostgreSQL.
+func IsValidSchemaName(schema string) bool {
+	return validSchemaNameRegex.MatchString(schema)
+}
 
 func SchemaMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -24,6 +32,10 @@ func SchemaMiddleware() gin.HandlerFunc {
 		schema := c.GetHeader("X-Tenant-Schema")
 		if schema == "" {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "schema header required"})
+			return
+		}
+		if !IsValidSchemaName(schema) {
+			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "invalid schema header"})
 			return
 		}
 		c.Set("schema", schema)
@@ -41,7 +53,7 @@ func ContextWithSchemaMiddleware(timeout time.Duration) gin.HandlerFunc {
 		}
 
 		schema, ok := schemaVal.(string)
-		if !ok || schema == "" {
+		if !ok || schema == "" || !IsValidSchemaName(schema) {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "invalid schema format"})
 			return
 		}
@@ -65,6 +77,9 @@ func ContextWithSchemaMiddleware(timeout time.Duration) gin.HandlerFunc {
 }
 
 func CreateNewSchema(newSchema string, db *gorm.DB) error {
+	if !IsValidSchemaName(newSchema) {
+		return fmt.Errorf("nombre de esquema inválido")
+	}
 
 	// Crear el nuevo esquema
 	err := db.Exec(fmt.Sprintf("CREATE SCHEMA IF NOT EXISTS %s", newSchema)).Error
@@ -85,6 +100,9 @@ func CreateNewSchema(newSchema string, db *gorm.DB) error {
 
 	// Copiar cada tabla
 	for _, table := range tables {
+		if !IsValidSchemaName(table) {
+			continue
+		}
 		err = db.Exec(fmt.Sprintf(`
 			CREATE TABLE %s.%s AS 
 			SELECT * FROM template.%s
