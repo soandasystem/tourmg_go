@@ -20,6 +20,7 @@ type Activity struct {
 	Type          string    `json:"type" gorm:"type:varchar(50)"`
 	Mandatory     bool      `json:"mandatory" gorm:"not null;default:false"`
 	Active        bool      `json:"active" gorm:"not null;default:true"`
+	CompanyId     int64     `json:"company_id"`
 	CreatedDate   time.Time `json:"created_date"`
 	UpdatedDate   time.Time `json:"updated_date"`
 }
@@ -46,6 +47,7 @@ type ActivitiesResp struct {
 	Type          string         `json:"type" gorm:"type:varchar(50)"`
 	Mandatory     bool           `json:"mandatory" gorm:"not null;default:false"`
 	Active        bool           `json:"active" gorm:"not null;default:true"`
+	CompanyId     int64          `json:"company_id"`
 	CreatedDate   time.Time      `json:"created_date"`
 	UpdatedDate   time.Time      `json:"updated_date"`
 }
@@ -79,6 +81,7 @@ type CreateActivitiesReq struct {
 	Type          string    `json:"type" gorm:"type:varchar(50)"`
 	Mandatory     bool      `json:"mandatory" gorm:"not null;default:false"`
 	Active        bool      `json:"active" gorm:"not null;default:true"`
+	CompanyId     int64     `json:"company_id"`
 	CreatedDate   time.Time `json:"created_date"`
 	UpdatedDate   time.Time `json:"updated_date"`
 }
@@ -103,6 +106,7 @@ type UpdateActivitiesReq struct {
 	Type          *string    `json:"type" gorm:"type:varchar(50)"`
 	Mandatory     *bool      `json:"mandatory" gorm:"not null;default:false"`
 	Active        *bool      `json:"active" gorm:"not null;default:true"`
+	CompanyId     *int64     `json:"company_id"`
 	CreatedDate   time.Time  `json:"created_date"`
 	UpdatedDate   time.Time  `json:"updated_date"`
 }
@@ -127,6 +131,7 @@ type ActivitiesInf struct {
 	Type          string    `json:"type" gorm:"type:varchar(50)"`
 	Mandatory     bool      `json:"mandatory" gorm:"not null;default:false"`
 	Active        bool      `json:"active" gorm:"not null;default:true"`
+	CompanyId     int64     `json:"company_id"`
 	CreatedDate   time.Time `json:"created_date"`
 	UpdatedDate   time.Time `json:"updated_date"`
 }
