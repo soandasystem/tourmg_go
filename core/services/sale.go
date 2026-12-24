@@ -200,6 +200,10 @@ func (p *saleService) Update(ctx context.Context, ID string, sale models.UpdateS
 	if sale.CompanyId != nil {
 		dbSale.CompanyId = *sale.CompanyId
 	}
+	if sale.TripCoordinator != nil {
+		dbSale.TripCoordinator = *sale.TripCoordinator
+	}
+
 	err = p.repository.Update(ctx, ID, models.SaleResp(dbSale))
 
 	return err

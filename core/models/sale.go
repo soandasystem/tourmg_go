@@ -38,6 +38,7 @@ type Sale struct {
 	Fechacuota        time.Time `json:"fechacuota"`
 	Accesscode        string    `json:"accesscode"`
 	TypeSale          string    `json:"type_sale"`
+	TripCoordinator   string    `json:"trip_coordinator"`
 	CreatedDate       time.Time `gorm:"autoCreateTime"`
 	UpdatedDate       time.Time `gorm:"autoUpdateTime"`
 }
@@ -77,6 +78,7 @@ type SaleResp struct {
 	Fechacuota        time.Time `json:"fechacuota"`
 	Accesscode        string    `json:"accesscode"`
 	TypeSale          string    `json:"type_sale"`
+	TripCoordinator   string    `json:"trip_coordinator"`
 	CreatedDate       time.Time `gorm:"autoCreateTime"`
 	UpdatedDate       time.Time `gorm:"autoUpdateTime"`
 }
@@ -128,6 +130,7 @@ type CreateSaleReq struct {
 	Fechacuota        time.Time `json:"fechacuota"`
 	Accesscode        string    `json:"accesscode"`
 	TypeSale          string    `json:"type_sale"`
+	TripCoordinator   string    `json:"trip_coordinator"`
 	CreatedDate       time.Time `gorm:"autoCreateTime"`
 	UpdatedDate       time.Time `gorm:"autoUpdateTime"`
 }
@@ -170,6 +173,7 @@ type UpdateSaleReq struct {
 	Fechacuota        *time.Time `json:"fechacuota"`
 	Accesscode        *string    `json:"accesscode"`
 	TypeSale          *string    `json:"type_sale"`
+	TripCoordinator   *string    `json:"trip_coordinator"`
 	CreatedDate       *time.Time `gorm:"autoCreateTime"`
 	UpdatedDate       *time.Time `gorm:"autoUpdateTime"`
 }
@@ -212,6 +216,7 @@ type SaleReport struct {
 	Fechacuota        time.Time `json:"fechacuota"`
 	Accesscode        string    `json:"accesscode"`
 	TypeSale          string    `json:"type_sale"`
+	TripCoordinator   string    `json:"trip_coordinator"`
 	CreatedDate       time.Time `gorm:"autoCreateTime"`
 	UpdatedDate       time.Time `gorm:"autoUpdateTime"`
 }
@@ -230,6 +235,7 @@ type SaleCursoReport struct {
 	Curso             int            `json:"curso"`
 	Idcurso           string         `json:"idcurso"`
 	TypeSale          string         `json:"type_sale"`
+	TripCoordinator   string         `json:"trip_coordinator"`
 }
 
 func (SaleCursoReport) TableName() string {
@@ -268,6 +274,7 @@ type SaleInforme struct {
 	CompanyId             int64     `json:"company_id"`
 	Cuotas                int       `json:"cuotas"`
 	TypeSale              string    `json:"type_sale"`
+	TripCoordinator       string    `json:"trip_coordinator"`
 	Fechacuota            time.Time `json:"fechacuota"`
 	CreatedDate           time.Time `gorm:"autoCreateTime"`
 	UpdatedDate           time.Time `gorm:"autoUpdateTime"`
